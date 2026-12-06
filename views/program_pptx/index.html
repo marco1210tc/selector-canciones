@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Programa del culto</title>
+  <link rel="stylesheet" href="programa.css">
+  <script src="programa.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="app-name"><span class="app-mark" aria-hidden="true"></span> Generar Programas</div>
+      <div class="topbar-actions">
+        <button id="load-example" class="button quiet" type="button" hidden>Cargar ejemplo</button>
+        <button id="review-button" class="button secondary" type="button" disabled>Revisar</button>
+        <button id="export-button" class="button primary" type="submit" form="program" disabled>Generar PPTX</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="page-heading">
+      <h1>Programa del culto</h1>
+    </div>
+    <p id="startup-message" class="notice" role="status">Cargando el formulario…</p>
+    <form id="program" novalidate hidden>
+      <div id="report" class="notice" role="status" hidden></div>
+      <section class="card cover" aria-labelledby="cover-heading">
+        <h2 id="cover-heading">Portada</h2>
+        <div class="cover-fields">
+          <div class="field">
+            <label for="title">Título del culto</label>
+            <input id="title" maxlength="100" required aria-describedby="title-error">
+            <p id="title-error" class="field-error" hidden></p>
+          </div>
+          <div class="field">
+            <label for="date">Fecha</label>
+            <input id="date" type="date" required aria-describedby="date-error">
+            <p id="date-error" class="field-error" hidden></p>
+          </div>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <nav aria-labelledby="order-heading" class="card order">
+          <div class="order-heading">
+            <h2 id="order-heading">Orden del culto</h2>
+            <p id="progress-label">0 de 9 secciones listas</p>
+            <progress id="progress" max="9" value="0" aria-labelledby="progress-label"></progress>
+          </div>
+          <ol id="section-list"></ol>
+          <div class="order-footer">
+            <button id="closing-step" type="button" class="step">
+              <span class="step-label">Anuncios y despedida</span>
+            </button>
+          </div>
+        </nav>
+
+        <div id="panels">
+          <section id="closing-panel" class="card editor" aria-labelledby="closing-heading" hidden>
+            <h2 id="closing-heading" tabindex="-1">Anuncios y despedida</h2>
+            <div class="field">
+              <label for="announcements">Anuncios <span class="optional">Opcional</span></label>
+              <textarea id="announcements" maxlength="4000" rows="5" aria-describedby="announcement-help"></textarea>
+              <p id="announcement-help" class="help">Escribe un anuncio por línea.</p>
+            </div>
+            <div class="field">
+              <label for="farewell">Frase de despedida</label>
+              <input id="farewell" maxlength="200" placeholder="Bendiciones">
+            </div>
+            <div class="recurring">
+              <div>
+                <h3>Contenido recurrente</h3>
+                <p class="help">Reutiliza los pedidos de oración, los anuncios y la despedida al abrir otro programa.</p>
+              </div>
+              <button id="save-recurring" class="button secondary" type="button">Guardar recurrentes</button>
+            </div>
+            <p id="recurring-status" class="status" role="status"></p>
+          </section>
+        </div>
+      </div>
+    </form>
+  </main>
+
+  <template id="section-template">
+    <section class="card editor" hidden>
+      <h2 tabindex="-1"></h2>
+      <div class="field">
+        <label class="reference-label">Cita bíblica</label>
+        <div class="inline-field">
+          <input class="reference-input" maxlength="100" placeholder="Ej. Juan 3:16–18" required autocomplete="off">
+          <button class="button secondary cite-search" type="button">Buscar cita</button>
+        </div>
+        <p class="field-error reference-error" hidden></p>
+        <div class="passage-status" aria-live="polite">
+          <p class="help passage-loading" hidden>Buscando cita…</p>
+          <div class="passage" hidden>
+            <p class="passage-heading"><strong class="passage-reference"></strong><span class="passage-version"></span></p>
+            <p class="passage-text" tabindex="0"></p>
+            <p class="help passage-note">En el PowerPoint solo se mostrará la referencia.</p>
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-label song-label">Canto o himno</div>
+        <div class="song-selection">
+          <div class="song-info">
+            <div class="song-title">Sin canto seleccionado</div>
+            <p class="help song-category">Himnos y canciones del banco local</p>
+          </div>
+          <div class="song-actions">
+            <button class="button quiet song-clear" type="button" hidden>Quitar</button>
+            <button class="button secondary song-choose" type="button">Elegir canto</button>
+          </div>
+        </div>
+        <p class="field-error song-error" hidden></p>
+      </div>
+      <div class="editor-footer">
+        <button class="button quiet previous" type="button">Anterior</button>
+        <button class="button secondary next" type="button">Siguiente</button>
+      </div>
+    </section>
+  </template>
+
+  <template id="prayers-template">
+    <div class="field">
+      <label for="prayers">Pedidos de oración <span class="optional">Opcional</span></label>
+      <textarea id="prayers" maxlength="4000" rows="5" aria-describedby="prayers-help"></textarea>
+      <p id="prayers-help" class="help">Escribe un pedido por línea.</p>
+    </div>
+  </template>
+
+  <dialog id="song-dialog" aria-labelledby="song-dialog-title">
+    <div class="dialog-header">
+      <h2 id="song-dialog-title">Elegir canto</h2>
+      <button class="button quiet dialog-close" type="button">Cerrar</button>
+    </div>
+    <div class="field">
+      <label for="song-query">Buscar en el banco</label>
+      <input id="song-query" type="search" placeholder="Nombre o número del himno" autocomplete="off" autofocus>
+    </div>
+    <fieldset class="filters">
+      <legend class="sr-only">Tipo de recurso</legend>
+      <label><input type="radio" name="song-filter" value="" checked><span>Todos</span></label>
+      <label><input type="radio" name="song-filter" value="himnos"><span>Himnos</span></label>
+      <label><input type="radio" name="song-filter" value="canciones"><span>Canciones</span></label>
+    </fieldset>
+    <p id="song-result-label" class="help" role="status"></p>
+    <ul id="song-results" class="song-results" aria-label="Resultados"></ul>
+  </dialog>
+
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <div class="dialog-header">
+      <h2 id="review-title">Revisar el programa</h2>
+      <button class="button quiet dialog-close" type="button">Cerrar</button>
+    </div>
+    <div id="review-cover"></div>
+    <ol id="review-steps" class="review-steps"></ol>
+    <p id="review-closing" class="help"></p>
+  </dialog>
+</body>
+</html>

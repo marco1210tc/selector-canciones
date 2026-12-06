@@ -1,0 +1,22 @@
+{
+  "diapositivas": {
+    "portada": 1,
+    "adoracion": 2,
+    "consagracion": 3,
+    "comunion": 4,
+    "glorificacion": 5,
+    "intercesion": 6,
+    "predicacion": 7,
+    "ofrendas": 8,
+    "comision": 9,
+    "expectacion": 10,
+    "pedidos": 11,
+    "anuncios": 12,
+    "despedida": 13
+  },
+  "paginacion": {
+    "cita": {"columnas": 55, "lineas": 7},
+    "pedidos": {"columnas": 55, "lineas": 7},
+    "anuncios": {"columnas": 55, "lineas": 7}
+  }
+}
